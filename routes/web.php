@@ -11,6 +11,7 @@ use App\Http\Controllers\DescriptionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\User\BookController;
+use App\Http\Controllers\User\RoomReservationsController;
 use App\Http\Controllers\User\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,10 +39,15 @@ Route::middleware('auth')->group(function () {
 
     // User home page
     Route::get('/pages/home', [HomeController::class, 'index'])->name('home');
+    Route::post('/pages/home', [HomeController::class, 'searchAvailableRooms'])->name('rooms.search');
     //User Description routes
     Route::get('/pages/home-description', [DescriptionController::class, 'index']);
-    //User Book routes
-    Route::get('/pages/bookings', [BookController::class, 'index'])->name('pages.bookings');
+    //User Bookings (Make Reservation) routes
+    Route::get('/pages/bookings', [BookController::class, 'create'])->name('pages.bookings');
+    Route::post('/pages/bookings', [BookController::class, 'store'])->name('bookings.store');
+    //User Room Reservations (View Existing) routes
+    Route::get('/pages/room-reservations', [RoomReservationsController::class, 'index'])->name('pages.room-reservations');
+    Route::post('/pages/room-reservations', [RoomReservationsController::class, 'store'])->name('reservations.store');
 });
 
 // Admin routes - protected by admin middleware
@@ -65,13 +71,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::delete('/profile', [AdminProfileController::class, 'destroy'])->name('admin.profile.destroy');
 });
 
-//Api routes - user can access these without admin middleware, but they require authentication
-// These routes are used by the frontend to fetch data for room types, rooms, and home description
-// They are prefixed with 'api' to distinguish them from web routes and can be accessed at /api/room-types, /api/rooms, and /api/home-description
-//later on will implement caching for these routes to improve performance, as this data does not change frequently, api to book a room will also be added here 
-// implment pagination for room types and rooms if the data grows too large
-// also will add more detailed error handling and response formatting for these api routes to make it easier for the frontend to consume the data and handle errors gracefully
-//implementing sooner the logic when not available rooms are not returned in the api response for rooms, and also will add filtering options for room types and rooms in the api routes to allow the frontend to fetch only the data it needs based on user preferences and search criteria 
+
 Route::prefix('api')->group(function () {
     Route::get('/room-types', [RoomTypeController::class, 'index']);
     Route::get('/rooms', [RoomController::class, 'index']);
