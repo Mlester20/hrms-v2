@@ -9,16 +9,13 @@ use App\Models\Room;
 use App\Models\RoomType;
 
 class BookController extends Controller{
-    public function index(){
-        $bookings = Booking::where('user_id', auth()->id())->get();
+    /**
+     * Show the booking form with room details
+     */
+    public function create(){
         $rooms = Room::all();
         $roomTypes = RoomType::all();
-        return view('pages.bookings', compact('bookings', 'rooms', 'roomTypes'));
+        return view('pages.bookings', compact('rooms', 'roomTypes'));
     }
-
-    // function to create a reservations for the user
-    public function store(Request $request){
-
-    }
-
+   
 }
